@@ -72,6 +72,7 @@ package hwpe_ctrl_package;
 
   typedef struct packed {
     logic                                     true_done;
+    logic                                     int_error;
     logic                                     full_context;
     logic                                     is_mandatory;
     logic                                     is_read;
@@ -91,6 +92,7 @@ package hwpe_ctrl_package;
 
   typedef struct packed {
     logic                     done;
+    logic                     int_error;
     logic [REGFILE_N_EVT-2:0] evt;
     // Extension
     logic [31:0]              ext_flags;
