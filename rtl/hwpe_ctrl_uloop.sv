@@ -42,7 +42,8 @@ module hwpe_ctrl_uloop
   input  ctrl_uloop_t                         ctrl_i,
   output flags_uloop_t                        flags_o,
   input  uloop_code_t                         uloop_code_i,
-  input  logic [NB_RO_REG-1:0][REG_WIDTH-1:0] registers_read_i
+  input  logic [NB_RO_REG-1:0][REG_WIDTH-1:0] registers_read_i,
+  input  logic [NB_REG-1:0][REG_WIDTH-1:0]    registers_set_i
 );
 
   logic [3:0]                         curr_op,   next_op;
@@ -78,7 +79,10 @@ module hwpe_ctrl_uloop
       flags_valid <= '0;
     end
     else begin
-      flags_valid <= busy_sticky & ~busy_int;
+      if (ctrl_i.set)
+        flags_valid <= 1'b1;
+      else
+        flags_valid <= busy_sticky & ~busy_int;
       if(~busy_int)
         busy_sticky <= 1'b0;
       else if(enable_int)
@@ -234,6 +238,9 @@ module hwpe_ctrl_uloop
     else if(clear_i | ctrl_i.clear) begin
       registers <= '0;
     end
+    else if(ctrl_i.set) begin
+      registers <= registers_set_i;
+    end
     else if(enable_int) begin
       registers <= next_registers;
     end
@@ -294,7 +301,7 @@ module hwpe_ctrl_uloop
       logic out_valid;
 
       // when the shadow register is not valid, enable the uloop
-      assign enable_int = ~shadow_flags_wr.valid & ~flags_valid & ~flags_int.done & ~clear_i & ctrl_i.ready;
+      assign enable_int = ~shadow_flags_wr.valid & ~flags_valid & ~flags_int.done & ~clear_i & ~ctrl_i.set & ctrl_i.ready;
 
       // the shadow register is updated when flags_valid is 1'b1
       always_ff @(posedge clk_i or negedge rst_ni)
