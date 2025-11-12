@@ -115,6 +115,7 @@ package hwpe_ctrl_package;
     logic enable;
     logic ready;
     logic clear;
+    logic set;
   } ctrl_uloop_t;
 
   typedef struct packed {
