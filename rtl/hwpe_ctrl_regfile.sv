@@ -348,7 +348,7 @@ module hwpe_ctrl_regfile
           else if (clear_i==1'b1) begin
             regfile_mem_mandatory[REGFILE_MANDATORY_STATUS][(i+1)*8-1:i*8] <= 0;
           end
-          else if (flags_i.is_trigger | flags_i.true_done == 1'b1) begin
+          else if (flags_i.is_trigger | flags_i.true_done | flags_i.int_error == 1'b1) begin
             if (flags_i.pointer_context==i) begin
               if (flags_i.is_trigger==1) begin
                 regfile_mem_mandatory[REGFILE_MANDATORY_STATUS][(i+1)*8-1:i*8] <= 8'h01;
@@ -356,10 +356,16 @@ module hwpe_ctrl_regfile
               else if (flags_i.true_done==1 && flags_i.running_context==flags_i.pointer_context) begin
                 regfile_mem_mandatory[REGFILE_MANDATORY_STATUS][(i+1)*8-1:i*8] <= 8'h00;
               end
+              else if (flags_i.int_error==1 && flags_i.running_context==flags_i.pointer_context) begin
+                regfile_mem_mandatory[REGFILE_MANDATORY_STATUS][(i+1)*8-1:i*8] <= 8'h02;
+              end
             end
             else if (flags_i.running_context==i) begin
               if (flags_i.true_done==1) begin
                 regfile_mem_mandatory[REGFILE_MANDATORY_STATUS][(i+1)*8-1:i*8] <= 8'h00;
+              end
+              else if (flags_i.int_error==1) begin
+                regfile_mem_mandatory[REGFILE_MANDATORY_STATUS][(i+1)*8-1:i*8] <= 8'h02;
               end
             end
           end
@@ -389,6 +395,9 @@ module hwpe_ctrl_regfile
         end
         else if (flags_i.true_done==1'b1) begin
           regfile_mem_mandatory[REGFILE_MANDATORY_STATUS] <= 0;
+        end
+        else if (flags_i.int_error==1'b1) begin
+          regfile_mem_mandatory[REGFILE_MANDATORY_STATUS] <= 2;
         end
       end
 
